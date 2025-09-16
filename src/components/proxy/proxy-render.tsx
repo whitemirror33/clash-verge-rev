@@ -123,10 +123,10 @@ export const ProxyRender = (props: RenderProps) => {
                 pt: "2px",
               }}
             >
-              <Box component="span" sx={{ marginTop: "2px" }}>
+              <Box component="span" sx={{ marginTop: "2px", display: "flex" }}>
                 <StyledTypeBox>{group.type}</StyledTypeBox>
                 <StyledSubtitle sx={{ color: "text.secondary" }}>
-                  {group.now}
+                  {group.chains_now ?? group.now}
                 </StyledSubtitle>
               </Box>
             </Box>

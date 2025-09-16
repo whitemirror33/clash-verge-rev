@@ -44,6 +44,7 @@ type ProxyGroup = {
     delay: number;
   }[];
   now: string;
+  chains_now?: string;
   all: IProxyItem[];
   hidden?: boolean;
   icon?: string;
@@ -241,7 +242,7 @@ export const useRenderList = (mode: string, isChainMode?: boolean) => {
     const useRule = mode === "rule" || mode === "script";
     const renderGroups =
       useRule && proxiesData.groups.length
-        ? proxiesData.groups
+        ? mapGroupsChainsNow(proxiesData.groups)
         : [proxiesData.global!];
 
     const retList = renderGroups.flatMap((group: ProxyGroup) => {
@@ -320,3 +321,28 @@ export const useRenderList = (mode: string, isChainMode?: boolean) => {
 };
 
 // 优化建议：如有大数据量，建议用虚拟滚动（已在 ProxyGroups 组件中实现），此处无需额外处理。
+
+/** 
+ * 为外层 groups 添加 chains_now
+ * 类似 [...data.chains].reverse().join(" / ") 的逻辑
+ * 不过我没找到相关代码，先写一个在这里，后面如果有机会重构的话可以合并一下逻辑
+ */
+const mapGroupsChainsNow = (groups: ProxyGroup[]) =>
+  groups.map((group) => {
+    const chains_now = [];
+
+    let pivotGroup: ProxyGroup | undefined = group;
+
+    // * this loop should stop until finally get a proxy node instead of a group
+    while (pivotGroup) {
+      chains_now.push(pivotGroup.now);
+      pivotGroup = groups.find((g) => g.name === pivotGroup?.now);
+    }
+
+    if (chains_now.length) {
+      group.chains_now = chains_now.filter((e) => e).join(" / ");
+    }
+
+    return group;
+  });
+
